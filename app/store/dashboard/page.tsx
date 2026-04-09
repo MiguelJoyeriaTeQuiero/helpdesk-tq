@@ -20,17 +20,33 @@ export default async function StoreDashboard() {
 
   if (!store) redirect("/auth/login");
 
-  const { data: tickets } = await supabase
-    .from("tickets")
-    .select("*")
-    .eq("store_id", store.id)
-    .order("created_at", { ascending: false })
-    .limit(10);
+  // Fetch tickets + conteos en paralelo
+  const [{ data: tickets }, { count: openCount }, { count: inProgressCount }, { count: resolvedCount }] =
+    await Promise.all([
+      supabase
+        .from("tickets")
+        .select("id, title, status, priority, created_at")
+        .eq("store_id", store.id)
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabase
+        .from("tickets")
+        .select("*", { count: "exact", head: true })
+        .eq("store_id", store.id)
+        .eq("status", "abierta"),
+      supabase
+        .from("tickets")
+        .select("*", { count: "exact", head: true })
+        .eq("store_id", store.id)
+        .eq("status", "en_progreso"),
+      supabase
+        .from("tickets")
+        .select("*", { count: "exact", head: true })
+        .eq("store_id", store.id)
+        .in("status", ["resuelta", "cerrada"]),
+    ]);
 
   const allTickets = tickets ?? [];
-  const openCount = allTickets.filter(t => t.status === "abierta").length;
-  const inProgressCount = allTickets.filter(t => t.status === "en_progreso").length;
-  const resolvedCount = allTickets.filter(t => t.status === "resuelta" || t.status === "cerrada").length;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">

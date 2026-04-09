@@ -48,15 +48,16 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
   if (params.from)     query = query.gte("created_at", params.from);
   if (params.to)       query = query.lte("created_at", params.to + "T23:59:59");
 
-  const { data: tickets } = await query;
-
-  const [{ data: stores }, { data: categories }, { data: departments }] = await Promise.all([
-    adminDb.from("stores").select("id, name, code").order("code"),
-    adminDb.from("ticket_categories").select("id, name").order("name"),
-    isSuperAdmin
-      ? adminDb.from("departments").select("id, name").order("name")
-      : Promise.resolve({ data: [] }),
-  ]);
+  // Tickets + filtros en paralelo
+  const [{ data: tickets }, { data: stores }, { data: categories }, { data: departments }] =
+    await Promise.all([
+      query,
+      adminDb.from("stores").select("id, name, code").order("code"),
+      adminDb.from("ticket_categories").select("id, name").order("name"),
+      isSuperAdmin
+        ? adminDb.from("departments").select("id, name").order("name")
+        : Promise.resolve({ data: [] }),
+    ]);
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">

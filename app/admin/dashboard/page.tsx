@@ -39,32 +39,31 @@ export default async function AdminDashboard() {
     return q;
   };
 
+  // Todas las queries en paralelo — incluyendo el tablero IT para superadmin
   const [
     { data: currentMonthTickets },
     { data: prevMonthTickets },
     { data: surveyResponses },
+    itDeptResult,
   ] = await Promise.all([
     ticketQuery(monthStart, monthEnd),
     ticketQuery(prevMonthStart, prevMonthEnd),
     isSuperAdmin
       ? adminDb
           .from("survey_responses")
-          .select("*")
+          .select("score, submitted_at, director_name, comments")
           .gte("submitted_at", subMonths(now, 6).toISOString())
           .order("submitted_at", { ascending: true })
       : Promise.resolve({ data: [] }),
+    isSuperAdmin
+      ? adminDb.from("departments").select("monday_board_ids").eq("slug", "it").single()
+      : Promise.resolve({ data: null }),
   ]);
 
   // Monday boards según rol
   let mondayBoardIds: string[] = [];
   if (isSuperAdmin) {
-    // Superadmin: todos los tableros de IT por defecto en el dashboard
-    const { data: itDept } = await adminDb
-      .from("departments")
-      .select("monday_board_ids")
-      .eq("slug", "it")
-      .single();
-    mondayBoardIds = itDept?.monday_board_ids ?? [];
+    mondayBoardIds = (itDeptResult as { data: { monday_board_ids: string[] } | null }).data?.monday_board_ids ?? [];
   } else if (dept?.monday_board_ids?.length) {
     mondayBoardIds = dept.monday_board_ids;
   }

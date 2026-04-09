@@ -11,10 +11,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   if (!user) redirect("/auth/login");
 
-  // Solo pedimos role — más robusto ante migraciones parciales
+  // Pedimos role + department_id en una sola query
   const { data: profile, error } = await adminDb
     .from("user_profiles")
-    .select("role")
+    .select("role, department_id")
     .eq("user_id", user.id)
     .single();
 
@@ -24,24 +24,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const isAllowed = role === "admin" || role === "superadmin" || role === "dept_admin";
   if (!isAllowed) redirect("/auth/login");
 
-  // Nombre del departamento (solo si la tabla ya existe y el usuario es dept_admin)
+  // Nombre del departamento — query paralela al resto del layout
   let deptName: string | undefined;
-  if (role === "dept_admin") {
+  if (role === "dept_admin" && profile.department_id) {
     try {
-      const { data: up } = await adminDb
-        .from("user_profiles")
-        .select("department_id")
-        .eq("user_id", user.id)
+      const { data: dept } = await adminDb
+        .from("departments")
+        .select("name")
+        .eq("id", profile.department_id)
         .single();
-
-      if (up?.department_id) {
-        const { data: dept } = await adminDb
-          .from("departments")
-          .select("name")
-          .eq("id", up.department_id)
-          .single();
-        deptName = dept?.name;
-      }
+      deptName = dept?.name;
     } catch {
       // tabla no existe aún — ignorar
     }

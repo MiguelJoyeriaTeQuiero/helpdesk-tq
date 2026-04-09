@@ -35,15 +35,45 @@ export async function POST(request: NextRequest) {
         .single(),
     ]);
 
-    // Email al responsable del departamento
-    if (store && deptAdmin?.user_id) {
+    // Emails y notificaciones en segundo plano — no bloquean la respuesta
+    void (async () => {
       try {
-        const { data: authUser } = await adminDb.auth.admin.getUserById(deptAdmin.user_id);
-        if (authUser?.user?.email) {
-          await sendDeptAdminNotificationEmail({
-            deptAdminEmail: authUser.user.email,
-            deptAdminName: deptAdmin.full_name ?? "Responsable",
-            deptName: department?.name ?? "Tu departamento",
+        // Email al responsable del departamento
+        if (store && deptAdmin?.user_id) {
+          const [{ data: authUser }] = await Promise.all([
+            adminDb.auth.admin.getUserById(deptAdmin.user_id),
+          ]);
+          if (authUser?.user?.email) {
+            await sendDeptAdminNotificationEmail({
+              deptAdminEmail: authUser.user.email,
+              deptAdminName: deptAdmin.full_name ?? "Responsable",
+              deptName: department?.name ?? "Tu departamento",
+              storeName: store.name,
+              storeCode: store.code,
+              ticketTitle: title,
+              category,
+              priority,
+              ticketId: ticket.id,
+              description,
+            });
+          }
+
+          // Notificación in-app para el dept_admin
+          await adminDb.from("notifications").insert({
+            user_id: deptAdmin.user_id,
+            type: "new_ticket",
+            title: `Nueva incidencia: ${title}`,
+            body: `${store.code} — ${category} · ${priority}`,
+            ticket_id: ticket.id,
+          });
+        }
+
+        // Email al superadmin
+        const { data: config } = await adminDb
+          .from("app_config").select("value").eq("key", "admin_email").single();
+        if (store && config?.value) {
+          await sendNewTicketEmail({
+            adminEmail: config.value,
             storeName: store.name,
             storeCode: store.code,
             ticketTitle: title,
@@ -53,35 +83,10 @@ export async function POST(request: NextRequest) {
             description,
           });
         }
-      } catch (emailErr) {
-        console.error("Error enviando email a dept_admin:", emailErr);
+      } catch (bgErr) {
+        console.error("Error en notificaciones de segundo plano:", bgErr);
       }
-
-      // Notificación in-app para el dept_admin
-      await adminDb.from("notifications").insert({
-        user_id: deptAdmin.user_id,
-        type: "new_ticket",
-        title: `Nueva incidencia: ${title}`,
-        body: `${store.code} — ${category} · ${priority}`,
-        ticket_id: ticket.id,
-      });
-    }
-
-    // También notificar al superadmin (admin_email en config)
-    const { data: config } = await adminDb
-      .from("app_config").select("value").eq("key", "admin_email").single();
-    if (store && config?.value) {
-      await sendNewTicketEmail({
-        adminEmail: config.value,
-        storeName: store.name,
-        storeCode: store.code,
-        ticketTitle: title,
-        category,
-        priority,
-        ticketId: ticket.id,
-        description,
-      });
-    }
+    })();
 
     return NextResponse.json({ ticket }, { status: 201 });
   } catch (err) {

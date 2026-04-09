@@ -10,7 +10,8 @@
       "Bash(grep -l \"createServiceClient\" C:/Users/itjoy/Desarrollo/helpdesk/app/api/**/*.ts C:/Users/itjoy/Desarrollo/helpdesk/app/api/*.ts)",
       "Bash(del \"C:\\\\Users\\\\itjoy\\\\Desarrollo\\\\helpdesk\\\\middleware.ts\")",
       "Bash(vercel --prod)",
-      "Bash(gh --version)"
+      "Bash(gh --version)",
+      "Bash(vercel project:*)"
     ]
   }
 }

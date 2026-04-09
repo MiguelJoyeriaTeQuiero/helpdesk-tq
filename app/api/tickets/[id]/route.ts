@@ -54,34 +54,37 @@ export async function PATCH(
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-    // Notificaciones y emails cuando cambia el estado
+    // Notificaciones y emails en segundo plano — no bloquean la respuesta
     if (status && status !== currentTicket?.status) {
-      // Buscar el usuario de la tienda para notificarle
-      const { data: store } = await adminDb
-        .from("stores")
-        .select("name, email, user_id")
-        .eq("id", currentTicket?.store_id)
-        .single();
+      void (async () => {
+        try {
+          const { data: store } = await adminDb
+            .from("stores")
+            .select("name, email, user_id")
+            .eq("id", currentTicket?.store_id)
+            .single();
 
-      if (store?.user_id) {
-        // Notificación in-app para la tienda
-        await adminDb.from("notifications").insert({
-          user_id: store.user_id,
-          type: "status_change",
-          title: `Incidencia actualizada: ${currentTicket?.title ?? ticket.title}`,
-          body: `Estado cambiado a: ${STATUS_LABELS[status] ?? status}`,
-          ticket_id: id,
-        });
-      }
+          if (store?.user_id) {
+            await adminDb.from("notifications").insert({
+              user_id: store.user_id,
+              type: "status_change",
+              title: `Incidencia actualizada: ${currentTicket?.title ?? ticket.title}`,
+              body: `Estado cambiado a: ${STATUS_LABELS[status] ?? status}`,
+              ticket_id: id,
+            });
+          }
 
-      // Email a la tienda si se resuelve
-      if (status === "resuelta" && currentTicket?.status !== "resuelta" && store) {
-        await sendTicketResolvedEmail({
-          storeEmail: store.email,
-          storeName: store.name,
-          ticketTitle: currentTicket?.title ?? ticket.title,
-        });
-      }
+          if (status === "resuelta" && currentTicket?.status !== "resuelta" && store) {
+            await sendTicketResolvedEmail({
+              storeEmail: store.email,
+              storeName: store.name,
+              ticketTitle: currentTicket?.title ?? ticket.title,
+            });
+          }
+        } catch (bgErr) {
+          console.error("Error en notificaciones de estado:", bgErr);
+        }
+      })();
     }
 
     return NextResponse.json({ ticket });
