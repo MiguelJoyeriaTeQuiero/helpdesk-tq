@@ -1,0 +1,32 @@
+<svg viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Isotipo Te Quiero: infinito + corazón + check -->
+  <!-- Bucle izquierdo (C grande) -->
+  <path
+    d="M 128 82
+       C 118 45  70  8  38 28
+       C  8  46  12  88  44 98
+       C  68 106 100 88 118 80"
+    stroke="#0099F2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"
+  />
+  <!-- Cruce y bache derecho del corazón -->
+  <path
+    d="M 118 80
+       C 126 74 140 55 158 42
+       C 178 27 208 30 214 58
+       C 220 84 198 100 172 94"
+    stroke="#0099F2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"
+  />
+  <!-- Rama izquierda del check (viene de la zona central) -->
+  <path
+    d="M 100 90
+       L 122 130"
+    stroke="#0099F2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"
+  />
+  <!-- Rama derecha del check + cola -->
+  <path
+    d="M 122 130
+       L 172 94
+       C 188 84 210 90 218 108"
+    stroke="#0099F2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"
+  />
+</svg>

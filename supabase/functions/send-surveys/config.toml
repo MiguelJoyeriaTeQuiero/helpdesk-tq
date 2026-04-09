@@ -1,0 +1,4 @@
+[functions.send-surveys]
+verify_jwt = false
+# Cron: ejecutar todos los días a las 09:00 UTC
+# schedule = "0 9 * * *"

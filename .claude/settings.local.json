@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx shadcn@latest init --yes --base-color slate --css-variables)",
+      "Bash(npx shadcn@latest init -y)",
+      "Bash(npm list:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "Bash(grep -l \"createServiceClient\" C:/Users/itjoy/Desarrollo/helpdesk/app/api/**/*.ts C:/Users/itjoy/Desarrollo/helpdesk/app/api/*.ts)",
+      "Bash(del \"C:\\\\Users\\\\itjoy\\\\Desarrollo\\\\helpdesk\\\\middleware.ts\")",
+      "Bash(vercel --prod)",
+      "Bash(gh --version)"
+    ]
+  }
+}

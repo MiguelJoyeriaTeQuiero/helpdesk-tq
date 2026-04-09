@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* ─── Paleta de marca Te Quiero ───────────────────────────────────────────── */
+/* PANTONE 2193 C  → #0099F2  (azul principal)                                */
+/* PANTONE 19-4049 → #00557F  (azul oscuro / Snorkel Blue)                    */
+/* PANTONE 11-1001 → #E8E3DF  (crema / White Alyssum)                         */
+/* PANTONE 7562 C  → #C8A164  (dorado)                                        */
+/* ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --background:            #ffffff;
+  --foreground:            #00557F;
+
+  --card:                  #ffffff;
+  --card-foreground:       #00557F;
+
+  --popover:               #ffffff;
+  --popover-foreground:    #00557F;
+
+  --primary:               #0099F2;
+  --primary-foreground:    #ffffff;
+
+  --secondary:             #E8E3DF;
+  --secondary-foreground:  #00557F;
+
+  --muted:                 #f4f2f0;
+  --muted-foreground:      #7a8fa6;
+
+  --accent:                #e6f4fe;
+  --accent-foreground:     #0099F2;
+
+  --gold:                  #C8A164;
+  --gold-foreground:       #ffffff;
+
+  --destructive:           #dc2626;
+  --destructive-foreground:#ffffff;
+
+  --border:                #dde8ef;
+  --input:                 #dde8ef;
+  --ring:                  #0099F2;
+  --radius:                0.5rem;
+
+  /* Sidebar */
+  --sidebar-bg:            #00557F;
+  --sidebar-fg:            #ffffff;
+  --sidebar-accent:        #0099F2;
+  --sidebar-border:        rgba(0,153,242,0.25);
+}
+
+@theme inline {
+  --color-background:  var(--background);
+  --color-foreground:  var(--foreground);
+  --font-sans:         var(--font-nunito), ui-rounded, system-ui, sans-serif;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background:  var(--background);
+  color:       var(--foreground);
+  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  min-height:  100vh;
+}
+
+/* Headings más pesados */
+h1, h2, h3, h4 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: #E8E3DF; }
+::-webkit-scrollbar-thumb  { background: #0099F2; border-radius: 3px; }
