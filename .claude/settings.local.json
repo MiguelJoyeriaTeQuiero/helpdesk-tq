@@ -11,7 +11,10 @@
       "Bash(del \"C:\\\\Users\\\\itjoy\\\\Desarrollo\\\\helpdesk\\\\middleware.ts\")",
       "Bash(vercel --prod)",
       "Bash(gh --version)",
-      "Bash(vercel project:*)"
+      "Bash(vercel project:*)",
+      "Bash(node -e \"const sharp = require\\('sharp'\\); console.log\\('sharp ok'\\);\")",
+      "Bash(node -e \"require\\('canvas'\\); console.log\\('canvas ok'\\);\")",
+      "Bash(node -e ':*)"
     ]
   }
 }
